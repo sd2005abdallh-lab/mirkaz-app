@@ -1,0 +1,12 @@
+{
+  "name": "mirkaz-souq",
+  "version": "1.0.0",
+  "description": "مركاز - سوق العراق الذكي مع ربط قناة تليكرام مجاني",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
