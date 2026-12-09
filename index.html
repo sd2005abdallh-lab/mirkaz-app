@@ -209,14 +209,14 @@
           <div>
             <div class="flex flex-wrap items-center gap-2">
               <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">باقة التجار الاحترافية</span>
-              <span id="first-sub-badge" class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-extrabold">🔥 تخفيض 50% للاشتراك لأول مرة</span>
+              <span id="first-sub-badge" class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-extrabold">🔥 تخفيض 50% (يشمل أول اشتراك فقط)</span>
             </div>
             <h2 class="text-xl font-extrabold text-slate-900 mt-2">اشترك في ميزة التاجر — 30,000 د.ع / شهرياً</h2>
           </div>
           <div id="merchant-price-box" class="text-left sm:text-right">
             <div class="text-xs text-slate-400 line-through">30,000 د.ع</div>
             <div class="text-2xl font-extrabold text-emerald-700">15,000 د.ع</div>
-            <div class="text-xs text-rose-600 font-bold">لأول شهر (خصم 50%)</div>
+            <div class="text-xs text-rose-600 font-bold">أول اشتراك فقط (خصم 50%)</div>
           </div>
         </div>
 
@@ -238,8 +238,8 @@
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-2.5">
             <i data-lucide="badge-check" class="w-5 h-5 text-blue-600 shrink-0 mt-0.5"></i>
             <div>
-              <div class="font-bold text-slate-900">شارة تاجر موثوق</div>
-              <div class="text-xs text-slate-600">تظهر على جميع منتجاتك لزيادة ثقة المشترين.</div>
+              <div class="font-bold text-slate-900">ظهور أكثر للعملاء + شارة تاجر موثوق</div>
+              <div class="text-xs text-slate-600">تظهر منتجاتك بصورة أكثر وفي مقدمة السوق للعملاء الآخرين.</div>
             </div>
           </div>
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-2.5">
@@ -256,7 +256,7 @@
           <div class="p-4 rounded-xl bg-white border-2 border-emerald-600 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div class="text-xs font-bold text-slate-500">حوّل مبلغ الاشتراك إلى بطاقة ماستر كارد رقم:</div>
-              <div class="text-xl font-extrabold text-slate-900 tracking-wider mt-1" dir="ltr">6475630536</div>
+              <div class="text-xl font-extrabold text-slate-900 tracking-wider mt-1" dir="ltr">6475630636</div>
             </div>
             <button type="button" id="copy-mc-btn" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200 shrink-0">
               نسخ الرقم
@@ -888,7 +888,12 @@
       if (state.sortBy === 'price-asc') list.sort((a, b) => a.price - b.price);
       else if (state.sortBy === 'price-desc') list.sort((a, b) => b.price - a.price);
       else if (state.sortBy === 'views') list.sort((a, b) => b.views - a.views);
-      else list.sort((a, b) => b.createdAt - a.createdAt);
+      else list.sort((a, b) => {
+        const aBoost = (a.sellerRole === 'merchant' || a.sellerRole === 'creator') ? 1 : 0;
+        const bBoost = (b.sellerRole === 'merchant' || b.sellerRole === 'creator') ? 1 : 0;
+        if (aBoost !== bBoost) return bBoost - aBoost;
+        return b.createdAt - a.createdAt;
+      });
       return list;
     }
 
@@ -1610,7 +1615,7 @@
       });
 
       document.getElementById('copy-mc-btn').addEventListener('click', () => {
-        const code = '6475630536';
+        const code = '6475630636';
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(code).catch(() => {});
         } else {
@@ -1621,7 +1626,7 @@
           try { document.execCommand('copy'); } catch (e) {}
           t.remove();
         }
-        showToast('تم نسخ رقم الماستر كارد: 6475630536');
+        showToast('تم نسخ رقم الماستر كارد: 6475630636');
       });
 
       function renderMerchantPlan() {
@@ -1636,7 +1641,7 @@
           btn.textContent = 'باقة التاجر مفعّلة على حسابك';
         } else if (hasDiscount) {
           badge.classList.remove('hidden');
-          priceBox.innerHTML = `<div class="text-xs text-slate-400 line-through">30,000 د.ع</div><div class="text-2xl font-extrabold text-emerald-700">15,000 د.ع</div><div class="text-xs text-rose-600 font-bold">لأول شهر (خصم 50%)</div>`;
+          priceBox.innerHTML = `<div class="text-xs text-slate-400 line-through">30,000 د.ع</div><div class="text-2xl font-extrabold text-emerald-700">15,000 د.ع</div><div class="text-xs text-rose-600 font-bold">أول اشتراك فقط (خصم 50%)</div>`;
           btn.textContent = 'تأكيد التحويل وتفعيل باقة التاجر (15,000 د.ع — خصم 50% لأول شهر)';
         } else {
           badge.classList.add('hidden');
@@ -1652,7 +1657,7 @@
         }
         const ref = document.getElementById('sub-transfer-ref').value.trim();
         if (!ref) {
-          return showToast('يرجى إدخال اسمك أو رقم عملية التحويل على 6475630536', 'error');
+          return showToast('يرجى إدخال اسمك أو رقم عملية التحويل على 6475630636', 'error');
         }
         const paid = (u.firstSubDiscountAvailable !== false) ? '15,000 د.ع (بخصم 50% لأول شهر)' : '30,000 د.ع';
         u.role = 'merchant';
